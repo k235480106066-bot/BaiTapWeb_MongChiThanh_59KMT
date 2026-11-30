@@ -2,12 +2,107 @@
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
-    <title>Bài tập Lập trình Web - Website 2</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Website 2 - Multi-Domain Hosting Độc Lập | BTL Lập Trình Web</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-    <h1>Website 2 - Hoạt động độc lập</h1>
-    <p>Sinh viên: Mông Chí Thành - 59KMT (k235480106066)</p>
-    <p>Domain đang chạy: <strong>domain2.com</strong></p>
-    <p>Trang web này chứng minh Nginx đã định tuyến đúng 2 domain khác nhau.</p>
+    <div class="site2-container">
+        <!-- Header Banner Sinh Viên -->
+        <header class="header-card">
+            <div class="sub-badge">BÀI TẬP 1: TRIỂN KHAI ĐA TÊN MIỀN (MULTI-DOMAIN HOSTING)</div>
+            <h1>Website 2 - Cụm Dịch Vụ Độc Lập (Virtual Host 2)</h1>
+            <p class="subtitle">Chứng minh Nginx Web Server định tuyến chính xác nhiều website trên cùng hạ tầng máy chủ.</p>
+
+            <div class="profile-box">
+                <div class="profile-item">
+                    <span class="label">Sinh viên thực hiện:</span>
+                    <span class="val highlight">Mông Chí Thành</span>
+                </div>
+                <div class="profile-item">
+                    <span class="label">Mã sinh viên:</span>
+                    <span class="val">K235480106066</span>
+                </div>
+                <div class="profile-item">
+                    <span class="label">Lớp:</span>
+                    <span class="val">59KMT</span>
+                </div>
+                <div class="profile-item">
+                    <span class="label">Học phần:</span>
+                    <span class="val">Lập trình Web</span>
+                </div>
+                <div class="profile-item">
+                    <span class="label">Tên miền hoạt động:</span>
+                    <span class="val domain-tag" id="site2-domain">Đang xác định...</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Nội dung chứng minh hạ tầng -->
+        <main class="grid-layout">
+            <section class="card feature-card">
+                <div class="card-icon">🌐</div>
+                <h3>Cơ Chế Virtual Host trong Nginx</h3>
+                <p>Nginx phân tích tiêu đề <code>Host</code> trong gói tin HTTP Request để chọn đúng khối cấu hình <code>server { server_name ... }</code>. Nhờ đó, Website 1 và Website 2 hoàn toàn tách biệt về thư mục gốc (document root), cấu hình bảo mật và dịch vụ backend.</p>
+                <div class="code-snippet">
+                    <pre><code>server {
+    listen 80;
+    server_name site2.thanh59kmt.click thanhkmt.click;
+    root /usr/share/nginx/html/site2;
+    index index.html;
+}</code></pre>
+                </div>
+            </section>
+
+            <section class="card feature-card">
+                <div class="card-icon">🛡️</div>
+                <h3>An Toàn Qua Cloudflare Tunnel</h3>
+                <p>Cả hai tên miền đều không cần mở port trên Router/Modem mạng (No Port Forwarding), ngăn chặn nguy cơ tấn công DDoS, quét cổng và tự động cấp chứng chỉ bảo mật SSL/TLS (HTTPS) thông qua dịch vụ <code>cloudflared</code>.</p>
+                <ul class="check-list">
+                    <li>✅ Tự động mã hóa HTTPS toàn trình.</li>
+                    <li>✅ Ẩn hoàn toàn địa chỉ IP gốc của máy chủ Linux/WSL.</li>
+                    <li>✅ Vận hành ổn định thông qua Docker Container cô lập.</li>
+                </ul>
+            </section>
+
+            <section class="card feature-card full-width">
+                <div class="card-icon">🚀</div>
+                <h3>Liên Kết Chuyển Đổi Nhanh Giữa Hai Website</h3>
+                <p>Kiểm tra hoạt động đa tên miền đồng thời trên trình duyệt:</p>
+                <div class="link-buttons">
+                    <a href="https://site1.thanh59kmt.click" id="link-site1" class="btn-nav" target="_blank">
+                        Truy cập Website 1 (Gọi API Node-RED) ↗
+                    </a>
+                    <button class="btn-nav btn-outline" onclick="location.reload()">
+                        🔄 Tải lại Website 2
+                    </button>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>© 2026 Bài Tập Lớn Lập Trình Web - Sinh viên: <strong>Mông Chí Thành</strong> (K235480106066) - Lớp: <strong>59KMT</strong></p>
+            <p>Hệ điều hành: Ubuntu 24.04 LTS (WSL2) | Nền tảng điều phối: Docker & Docker Compose</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const host = window.location.host || 'localhost';
+            document.getElementById('site2-domain').textContent = host;
+
+            // Tự động gán link sang website 1 cùng domain cha nếu có
+            const linkSite1 = document.getElementById('link-site1');
+            if (host.includes('site2.')) {
+                linkSite1.href = window.location.protocol + '//' + host.replace('site2.', 'site1.');
+            } else if (host.includes('thanhkmt.click')) {
+                linkSite1.href = 'https://thanh59kmt.click';
+            }
+        });
+    </script>
 </body>
 </html>

@@ -1,103 +1,59 @@
 [
     {
-        "id": "49c5be81f1b125eb",
+        "id": "tab_btl_web_api",
         "type": "tab",
-        "label": "Flow 1",
+        "label": "BTL Web API Flow",
         "disabled": false,
-        "info": "",
+        "info": "API Backend cho Bài tập lớn Lập trình Web - SV: Mông Chí Thành - K235480106066 - 59KMT",
         "env": []
     },
     {
-        "id": "95ac9ba46f3c4b0e",
-        "type": "MySQLdatabase",
-        "name": "",
-        "host": "mariadb",
-        "port": "3306",
-        "db": "db_name",
-        "tz": "",
-        "charset": "UTF8"
-    },
-    {
-        "id": "07f18bf59f65496d",
+        "id": "http_in_tacke",
         "type": "http in",
-        "z": "49c5be81f1b125eb",
-        "name": "",
-        "url": "/login",
+        "z": "tab_btl_web_api",
+        "name": "GET /api/tacke",
+        "url": "/api/tacke",
         "method": "get",
         "upload": false,
         "skipBodyParsing": false,
         "swaggerDoc": "",
-        "x": 80,
-        "y": 220,
+        "x": 140,
+        "y": 180,
         "wires": [
             [
-                "c20e8955a6abef55"
+                "fn_process_data"
             ]
         ]
     },
     {
-        "id": "5be2315af548c47f",
+        "id": "fn_process_data",
+        "type": "function",
+        "z": "tab_btl_web_api",
+        "name": "Thuật toán xử lý danh sách SV",
+        "func": "// Dữ liệu gốc danh sách sinh viên\nlet students = [\n    { id: 1, name: \"Mông Chí Thành\", mssv: \"K235480106066\", class: \"59KMT\", money: 500000, status: \"Đã đóng\" },\n    { id: 2, name: \"Nguyễn Văn An\", mssv: \"K235480106001\", class: \"59KMT\", money: 250000, status: \"Đã đóng\" },\n    { id: 3, name: \"Trần Thị Bích\", mssv: \"K235480106015\", class: \"59KMT\", money: 300000, status: \"Đã đóng\" },\n    { id: 4, name: \"Cốp\", mssv: \"K235480106044\", class: \"59KMT\", money: 123000, status: \"Chưa đóng\" },\n    { id: 5, name: \"David\", mssv: \"K235480106088\", class: \"59KMT\", money: 456000, status: \"Đã đóng\" },\n    { id: 6, name: \"Phạm Hoàng Long\", mssv: \"K235480106052\", class: \"59KMT\", money: 350000, status: \"Đã đóng\" }\n];\n\n// Xử lý bộ lọc nếu Client truyền Query Params\nlet query = msg.req.query || {};\nif (query.status) {\n    students = students.filter(s => s.status.toLowerCase() === query.status.toLowerCase());\n}\n\nif (query.sort === 'asc') {\n    students.sort((a, b) => a.money - b.money);\n} else if (query.sort === 'desc') {\n    students.sort((a, b) => b.money - a.money);\n}\n\n// Tính toán thống kê dữ liệu\nlet totalMoney = students.reduce((sum, item) => sum + item.money, 0);\n\n// Chuẩn bị payload phản hồi theo đúng cấu trúc đề bài\nmsg.statusCode = 200;\nmsg.headers = {\n    'Content-Type': 'application/json; charset=utf-8',\n    'Cache-Control': 'no-cache'\n};\n\nmsg.payload = {\n    ok: 1,\n    msg: \"thành công\",\n    dssv: students,\n    thong_ke: {\n        tong_sinh_vien: students.length,\n        tong_so_tien: totalMoney\n    },\n    sinh_vien_thuc_hien: {\n        ho_ten: \"Mông Chí Thành\",\n        mssv: \"K235480106066\",\n        lop: \"59KMT\",\n        hoc_phan: \"Lập trình Web\"\n    },\n    timestamp: new Date().toISOString()\n};\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 390,
+        "y": 180,
+        "wires": [
+            [
+                "http_out_tacke"
+            ]
+        ]
+    },
+    {
+        "id": "http_out_tacke",
         "type": "http response",
-        "z": "49c5be81f1b125eb",
-        "name": "",
-        "statusCode": "",
+        "z": "tab_btl_web_api",
+        "name": "HTTP Response 200",
+        "statusCode": "200",
         "headers": {},
-        "x": 750,
-        "y": 220,
+        "x": 670,
+        "y": 180,
         "wires": []
-    },
-    {
-        "id": "c20e8955a6abef55",
-        "type": "function",
-        "z": "49c5be81f1b125eb",
-        "name": "function 1",
-        "func": "msg.topic = \"SELECT * FROM users WHERE uid='\" + msg.payload.uid + \"' AND pwd='\" + msg.payload.pwd + \"'\"; return msg;).",
-        "outputs": 1,
-        "timeout": 0,
-        "noerr": 2,
-        "initialize": "",
-        "finalize": "",
-        "libs": [],
-        "x": 260,
-        "y": 220,
-        "wires": [
-            [
-                "6e09b64743a4e399"
-            ]
-        ]
-    },
-    {
-        "id": "6e09b64743a4e399",
-        "type": "mysql",
-        "z": "49c5be81f1b125eb",
-        "mydb": "95ac9ba46f3c4b0e",
-        "name": "",
-        "x": 440,
-        "y": 220,
-        "wires": [
-            [
-                "f2a90fe8dd9481be"
-            ]
-        ]
-    },
-    {
-        "id": "f2a90fe8dd9481be",
-        "type": "function",
-        "z": "49c5be81f1b125eb",
-        "name": "function 2",
-        "func": "msg.payload = { success: true }; nếu sai thì { success: false }.",
-        "outputs": 1,
-        "timeout": 0,
-        "noerr": 8,
-        "initialize": "",
-        "finalize": "",
-        "libs": [],
-        "x": 600,
-        "y": 220,
-        "wires": [
-            [
-                "5be2315af548c47f"
-            ]
-        ]
     }
 ]

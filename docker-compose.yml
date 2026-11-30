@@ -1,37 +1,79 @@
 services:
   nginx:
-    image: nginx:latest
+    image: nginx:alpine
+    container_name: btl_nginx
+    restart: unless-stopped
     ports:
       - "80:80"
-      - "81:81"
     volumes:
-      - ./nginx/conf.d:/etc/nginx/conf.d
-      - ./html:/usr/share/nginx/html
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+      - ./html:/usr/share/nginx/html:ro
+    networks:
+      - btl_network
     depends_on:
       - nodered
 
   nodered:
     image: nodered/node-red:latest
+    container_name: btl_nodered
+    restart: unless-stopped
+    user: "root"
     ports:
       - "1880:1880"
+    volumes:
+      - ./nodered:/data
+    environment:
+      - TZ=Asia/Ho_Chi_Minh
+    networks:
+      - btl_network
+    depends_on:
+      - mariadb
 
   mariadb:
-    image: mariadb:latest
+    image: mariadb:10.11
+    container_name: btl_mariadb
+    restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: root_password
-      MYSQL_DATABASE: db_name
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root_password_59kmt}
+      MYSQL_DATABASE: ${DB_NAME:-btl_web_db}
+      MYSQL_USER: ${DB_USER:-student_thanh}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-thanh_password_123}
     ports:
       - "3306:3306"
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    networks:
+      - btl_network
 
   phpmyadmin:
-    image: phpmyadmin/phpmyadmin
+    image: phpmyadmin/phpmyadmin:latest
+    container_name: btl_phpmyadmin
+    restart: unless-stopped
     environment:
       PMA_HOST: mariadb
+      PMA_PORT: 3306
     ports:
       - "8080:80"
+    networks:
+      - btl_network
+    depends_on:
+      - mariadb
 
   cloudflared:
     image: cloudflare/cloudflared:latest
-    command: tunnel run
+    container_name: btl_cloudflared
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
     environment:
-      - TUNNEL_TOKEN=eyJhIjoiZGJhYzNiNDkzM2RkYTA4N2YxN2U0OTljN2E2MjgxYWQiLCJ0IjoiN2VjZWY0YTQtOGE1NC00N2M5LThhYWItMzdlMDE3ODM1YjhhIiwicyI6Ik5qTmxNelF5TWprdE9HWXlNeTAwTTJWbExUbGtZelV0WkRoa05tUXdPVFZtWVdZMyJ9
+      - TUNNEL_TOKEN=${TUNNEL_TOKEN}
+    networks:
+      - btl_network
+
+networks:
+  btl_network:
+    name: btl_web_network
+    driver: bridge
+
+volumes:
+  mariadb_data:
+    name: btl_mariadb_data

@@ -2,37 +2,153 @@
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
-    <title>Bài tập Lập trình Web - Website 1</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Website 1 - Hệ Thống Quản Lý Dữ Liệu Sinh Viên | BTL Lập Trình Web</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-    <h1>Website 1 - Gọi API từ Node-RED</h1>
-    <p>Sinh viên: Mông Chí Thành - 59KMT (k235480106066)</p>
-    <p>Domain đang chạy: <strong>thanh59kmt.click</strong></p>
-    
-    <hr>
-    
-    <h3>Kết quả gọi API:</h3>
-    <div id="ket-qua">Đang tải dữ liệu...</div>
-    <ul id="dssv-list"></ul>
+    <div class="app-container">
+        <!-- Header Banner Thông Tin Sinh Viên (Bắt buộc theo yêu cầu đề bài) -->
+        <header class="student-banner">
+            <div class="badge-role">BÀI TẬP LỚN - HỌC PHẦN: LẬP TRÌNH WEB</div>
+            <h1 class="project-title">Hệ Thống Tích Hợp Microservices & RESTful API</h1>
+            <p class="project-desc">Website 1: Triển khai Nginx Reverse Proxy kết nối API Node-RED & MariaDB</p>
+            
+            <div class="student-meta-grid">
+                <div class="meta-card">
+                    <span class="meta-label">Sinh viên thực hiện</span>
+                    <span class="meta-value student-name">Mông Chí Thành</span>
+                </div>
+                <div class="meta-card">
+                    <span class="meta-label">Mã sinh viên</span>
+                    <span class="meta-value">K235480106066</span>
+                </div>
+                <div class="meta-card">
+                    <span class="meta-label">Lớp</span>
+                    <span class="meta-value">59KMT</span>
+                </div>
+                <div class="meta-card">
+                    <span class="meta-label">Tên miền hoạt động</span>
+                    <span class="meta-value domain-highlight" id="current-domain">Đang xác định...</span>
+                </div>
+            </div>
+        </header>
 
-    <script>
-        fetch('/api/tacke')
-            .then(response => response.json())
-            .then(data => {
-                const ketQuaDiv = document.getElementById('ket-qua');
-                ketQuaDiv.innerHTML = `<span style="color: green; font-weight: bold;">Trạng thái: ${data.msg}</span>`;
-                
-                const ul = document.getElementById('dssv-list');
-                data.dssv.forEach(sv => {
-                    const li = document.createElement('li');
-                    li.textContent = `Tên: ${sv.name} - Tiền: ${sv.money}`;
-                    ul.appendChild(li);
-                });
-            })
-            .catch(error => {
-                document.getElementById('ket-qua').innerHTML = `<span style="color: red;">Lỗi gọi API!</span>`;
-                console.error('Lỗi:', error);
-            });
-    </script>
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Thống kê Card tóm tắt -->
+            <section class="stats-section">
+                <div class="stat-card">
+                    <div class="stat-icon bg-blue">👥</div>
+                    <div class="stat-info">
+                        <span class="stat-title">Tổng sinh viên</span>
+                        <span class="stat-number" id="stat-total-students">--</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon bg-green">💰</div>
+                    <div class="stat-info">
+                        <span class="stat-title">Tổng số tiền quỹ</span>
+                        <span class="stat-number" id="stat-total-money">-- đ</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon bg-purple">⚡</div>
+                    <div class="stat-info">
+                        <span class="stat-title">Trạng thái API Node-RED</span>
+                        <span class="stat-number status-badge" id="api-status-badge">Đang kết nối...</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Bảng Dữ Liệu Gọi Từ API -->
+            <section class="data-panel">
+                <div class="panel-header">
+                    <div>
+                        <h2>Danh Sách Dữ Liệu Nhận Từ API (Endpoint: <code>/api/tacke</code>)</h2>
+                        <p class="panel-subtitle">Dữ liệu được xử lý động bằng Node-RED và định tuyến qua Nginx Reverse Proxy</p>
+                    </div>
+                    <div class="actions-group">
+                        <button class="btn btn-secondary" id="btn-copy-curl">Sao chép cURL</button>
+                        <button class="btn btn-primary" id="btn-refresh">
+                            <span class="btn-icon">🔄</span> Tải lại dữ liệu
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Bộ Lọc Tìm Kiếm & Sắp Xếp -->
+                <div class="filter-bar">
+                    <div class="search-input-wrapper">
+                        <span class="search-icon">🔍</span>
+                        <input type="text" id="search-input" placeholder="Tìm theo tên hoặc mã sinh viên...">
+                    </div>
+                    <div class="select-group">
+                        <select id="filter-status">
+                            <option value="all">Tất cả trạng thái</option>
+                            <option value="Đã đóng">Đã đóng</option>
+                            <option value="Chưa đóng">Chưa đóng</option>
+                        </select>
+                        <select id="filter-sort">
+                            <option value="none">Sắp xếp mặc định</option>
+                            <option value="asc">Số tiền tăng dần</option>
+                            <option value="desc">Số tiền giảm dần</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Khu vực trạng thái Loading/Error -->
+                <div id="loading-spinner" class="loading-state">
+                    <div class="spinner"></div>
+                    <p>Đang gửi yêu cầu và nhận dữ liệu JSON từ API...</p>
+                </div>
+
+                <div id="error-message" class="error-state" style="display: none;">
+                    <div class="error-icon">⚠️</div>
+                    <h3>Không thể tải dữ liệu từ API</h3>
+                    <p id="error-detail">Vui lòng kiểm tra container Node-RED và cấu hình Reverse Proxy trong Nginx.</p>
+                    <button class="btn btn-secondary" onclick="fetchApiData()">Thử lại</button>
+                </div>
+
+                <!-- Bảng danh sách sinh viên -->
+                <div class="table-responsive" id="table-container" style="display: none;">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Mã SV</th>
+                                <th>Họ và Tên</th>
+                                <th>Lớp</th>
+                                <th>Số tiền nộp (VNĐ)</th>
+                                <th>Trạng thái</th>
+                            </tr>
+                        </thead>
+                        <tbody id="student-table-body">
+                            <!-- Dữ liệu JS sẽ render vào đây -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- JSON Response Preview (Rất trực quan cho báo cáo) -->
+                <div class="json-preview-container">
+                    <div class="json-header">
+                        <span>Dữ liệu JSON thô nhận được từ Response:</span>
+                        <span id="response-time">Thời gian phản hồi: -- ms</span>
+                    </div>
+                    <pre><code id="json-raw">{}</code></pre>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>© 2026 Bài Tập Lớn Lập Trình Web - Sinh viên: <strong>Mông Chí Thành</strong> (K235480106066) - Lớp: <strong>59KMT</strong></p>
+            <p>Hạ tầng: Docker Compose (Nginx, Node-RED, MariaDB, phpMyAdmin, Cloudflare Tunnel)</p>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
 </body>
 </html>
