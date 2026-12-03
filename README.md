@@ -366,8 +366,6 @@ async function fetchApiData() {
 #### Hình 2.3: Giao diện Website 1 gọi API và hiển thị trực quan dữ liệu sinh viên (`https://thanh59kmt.click`)
 ![Minh chứng Website 1 chạy trên domain thật](images/anh_3_website1_browser.png)
 
-*(Xem thêm trang tổng hợp ảnh minh chứng tại: [MINH_CHUNG.md](MINH_CHUNG.md))*
-
 ### 3.5. Tổng kết và bài học kinh nghiệm (Bài tập 2)
 - **Lỗi kỹ thuật đã gặp phải:**
   1. *Lỗi cú pháp trong Node Function & thiếu kết nối HTTP Response:* Ở bản thử nghiệm đầu tiên, cú pháp JavaScript lỗi trong node Function làm luồng Node-RED không biên dịch được, khiến request bị treo. **Cách khắc phục:** Viết chuẩn cú pháp ECMAScript, thiết lập tường minh `msg.statusCode = 200`, `msg.headers` và nối đầu ra tới node `http response`.
