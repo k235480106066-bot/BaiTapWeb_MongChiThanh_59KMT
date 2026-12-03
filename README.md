@@ -1,402 +1,144 @@
-# BÁO CÁO BÀI TẬP LỚN: HỌC PHẦN LẬP TRÌNH WEB
+# BÀI TẬP LỚN: PHÁT TRIỂN ỨNG DỤNG TRÊN NỀN WEB
 
----
-
-## THÔNG TIN SINH VIÊN VÀ HỌC PHẦN
-- **Họ và tên:** Mông Chí Thành
+- **Trường:** Trường Đại học Kỹ thuật Công nghiệp (TNUT) — Khoa Điện tử — Bộ môn Công nghệ thông tin
+- **Giảng viên hướng dẫn:** ThS. Đỗ Duy Cốp
+- **Sinh viên thực hiện:** Mông Chí Thành
 - **Mã sinh viên:** K235480106066
-- **Lớp:** 59KMT
-- **Học phần:** Lập trình Web
-- **Đề tài:** Xây dựng hạ tầng máy chủ, triển khai đa tên miền (Multi-domain Hosting) và phát triển dịch vụ RESTful API tích hợp Frontend
+- **Lớp:** K59KMT (Khoá 59) — Ngành: Kỹ thuật máy tính
 - **Kho lưu trữ GitHub (Public):** [https://github.com/k235480106066-bot/BaiTapWeb_MongChiThanh_59KMT](https://github.com/k235480106066-bot/BaiTapWeb_MongChiThanh_59KMT)
 - **Tên miền thực tế triển khai:**
-  - **Website 1 (Gọi API Node-RED):** `https://thanh59kmt.click`
-  - **Website 2 (Multi-domain độc lập):** `https://thanhkmt.click`
-  - **Endpoint RESTful API:** `https://thanh59kmt.click/api/tacke` (và `https://thanh59kmt.click/api/dssv`)
+  - **Website 1 (Tích hợp RESTful API Node-RED):** `https://thanh59kmt.click`
+  - **Website 2 (Multi-domain Hosting độc lập):** `https://thanhkmt.click`
+  - **Endpoint RESTful API:** `https://thanh59kmt.click/api/tacke` (và `/api/dssv`)
 
 ---
 
 ## MỤC LỤC
-1. [TỔNG QUAN KIẾN TRÚC HỆ THỐNG](#1-tổng-quan-kiến-trúc-hệ-thống)
-2. [BÀI TẬP 1: XÂY DỰNG HẠ TẦNG VÀ TRIỂN KHAI ĐA TÊN MIỀN](#2-bài-tập-1-xây-dựng-hạ-tầng-và-triển-khai-đa-tên-miền)
-   - [2.1. Thiết lập môi trường Linux OS (WSL2 Ubuntu 24.04)](#21-thiết-lập-môi-trường-linux-os-wsl2-ubuntu-2404)
-   - [2.2. Điều phối dịch vụ bằng Docker & Docker Compose](#22-điều-phối-dịch-vụ-bằng-docker--docker-compose)
-   - [2.3. Cấu hình Nginx Virtual Host cho 02 Website](#23-cấu-hình-nginx-virtual-host-cho-02-website)
-   - [2.4. Xuất bản Internet bảo mật qua Cloudflare Tunnel](#24-xuất-bản-internet-bảo-mật-qua-cloudflare-tunnel)
-   - [2.5. Minh chứng kết quả vận hành Bài tập 1](#25-minh-chứng-kết-quả-vận-hành-bài-tập-1)
-   - [2.6. Tổng kết và bài học kinh nghiệm (Bài tập 1)](#26-tổng-kết-và-bài-học-kinh-nghiệm-bài-tập-1)
-3. [BÀI TẬP 2: XÂY DỰNG VÀ TÍCH HỢP DỊCH VỤ RESTFUL API](#3-bài-tập-2-xây-dựng-và-tích-hợp-dịch-vụ-restful-api)
-   - [3.1. Thiết kế và phát triển Backend API trên Node-RED](#31-thiết-kế-và-phát-triển-backend-api-trên-node-red)
-   - [3.2. Cấu hình định tuyến Nginx Reverse Proxy triệt tiêu lỗi CORS & Mixed Content](#32-cấu-hình-định-tuyến-nginx-reverse-proxy-triệt-tiêu-lỗi-cors--mixed-content)
-   - [3.3. Lập trình giao diện Frontend tích hợp Fetch API](#33-lập-trình-giao-diện-frontend-tích-hợp-fetch-api)
-   - [3.4. Minh chứng kết quả vận hành Bài tập 2](#34-minh-chứng-kết-quả-vận-hành-bài-tập-2)
-   - [3.5. Tổng kết và bài học kinh nghiệm (Bài tập 2)](#35-tổng-kết-và-bài-học-kinh-nghiệm-bài-tập-2)
-4. [HƯỚNG DẪN KHỞI CHẠY HỆ THỐNG TỪ ĐẦU (DEPLOYMENT GUIDE)](#4-hướng-dẫn-khởi-chạy-hệ-thống-từ-đầu-deployment-guide)
+1. [Chương 1: Tổng quan về phát triển ứng dụng trên nền web](#chương-1-tổng-quan-về-phát-triển-ứng-dụng-trên-nền-web)
+2. [Chương 2: Triển khai hạ tầng dịch vụ web với Docker Compose và Nginx Virtual Host (Bài tập 1)](#chương-2-triển-khai-hạ-tầng-dịch-vụ-web-với-docker-compose-và-nginx-virtual-host)
+3. [Chương 3: Xây dựng và tích hợp API trên nền tảng Node-RED với giao diện Web (Bài tập 2)](#chương-3-xây-dựng-và-tích-hợp-api-trên-nền-tảng-node-red-với-giao-diện-web)
+4. [Chương 4: Kết luận và đề xuất](#chương-4-kết-luận-và-đề-xuất)
 
 ---
 
-## 1. TỔNG QUAN KIẾN TRÚC HỆ THỐNG
+## Chương 1: Tổng quan về phát triển ứng dụng trên nền web
 
-Dự án được xây dựng trên mô hình kiến trúc Microservices cô lập hóa bằng Docker Container, vận hành trên nền tảng Linux (Ubuntu 24.04 LTS trên WSL2).
+Hệ thống được triển khai theo mô hình kiến trúc Client – Server kết hợp vi dịch vụ (Microservices) chạy trên Docker Compose:
 
 ```mermaid
 flowchart TD
     Client["Client / Trình duyệt người dùng (Internet)"]
-    CF["Cloudflare Edge Network (SSL / TLS Auto HTTPS)"]
-    Tunnel["Cloudflare Tunnel (cloudflared container)"]
-    Nginx["Nginx Reverse Proxy (Port 80)"]
+    CF["Cloudflare Edge Network (HTTPS/TLS tự động)"]
+    Tunnel["Cloudflare Tunnel (btl_cloudflared)"]
+    Nginx["Nginx Web Server & Reverse Proxy (btl_nginx :80)"]
     Site1["Website 1 (html/site1)"]
     Site2["Website 2 (html/site2)"]
-    NodeRed["Node-RED API Engine (Port 1880)"]
-    MariaDB["MariaDB Database (Port 3306)"]
-    PMA["phpMyAdmin (Port 8080)"]
+    NodeRed["Node-RED API Engine (btl_nodered :1880)"]
+    MariaDB["MariaDB 10.11 (btl_mariadb :3306)"]
+    PMA["phpMyAdmin (btl_phpmyadmin :8080)"]
 
-    Client -->|HTTPS Request| CF
+    Client -->|HTTPS| CF
     CF -->|Zero Trust Tunnel| Tunnel
     Tunnel -->|HTTP :80| Nginx
-    
     Nginx -->|Host: thanh59kmt.click| Site1
     Nginx -->|Host: thanhkmt.click| Site2
     Nginx -->|location /api/ -> proxy_pass| NodeRed
-    NodeRed -->|Query / Lưu trữ| MariaDB
-    PMA -->|Quản trị CSDL| MariaDB
+    NodeRed --> MariaDB
+    PMA --> MariaDB
 ```
-
-### Các thành phần chính trong hệ thống:
-1. **Nginx Web Server & Reverse Proxy (`btl_nginx`):** Đóng vai trò làm điểm tiếp nhận duy nhất (Entry point) từ mạng nội bộ, phân loại yêu cầu dựa trên `Host` header để định tuyến đến các Virtual Host độc lập, đồng thời reverse proxy các yêu cầu `/api/` về container Node-RED.
-2. **Node-RED Backend API (`btl_nodered`):** Thiết kế luồng xử lý dữ liệu trực quan bằng các node `http in`, `function` và `http response`, trả về định dạng chuẩn JSON cho client. Có bảo mật đăng nhập `adminAuth` bằng mã băm `bcrypt`.
-3. **MariaDB & phpMyAdmin (`btl_mariadb`, `btl_phpmyadmin`):** Cung cấp cơ sở dữ liệu quan hệ MariaDB 10.11 lưu trữ thông tin hệ thống (`btl_web_db`) và công cụ quản trị trực quan qua giao diện web tại cổng `8080`.
-4. **Cloudflare Tunnel (`btl_cloudflared`):** Thiết lập kết nối đường hầm mã hóa outbound an toàn từ container ra Internet, miễn nhiễm với tấn công quét cổng (không cần mở cổng router - No Port Forwarding) và tự cấp chứng chỉ HTTPS chuẩn quốc tế.
 
 ---
 
-## 2. BÀI TẬP 1: XÂY DỰNG HẠ TẦNG VÀ TRIỂN KHAI ĐA TÊN MIỀN
+## Chương 2: Triển khai hạ tầng dịch vụ web với Docker Compose và Nginx Virtual Host
 
-### 2.1. Thiết lập môi trường Linux OS (WSL2 Ubuntu 24.04)
-- **Hệ điều hành lựa chọn:** Ubuntu 24.04 LTS chạy trên Windows Subsystem for Linux 2 (WSL2).
-- **Lý do lựa chọn:** WSL2 cung cấp nhân Linux thực sự (Real Linux Kernel) với hiệu năng I/O cao, tích hợp mượt mà với Windows và hỗ trợ Docker Engine + Docker Compose nguyên bản.
+### 2.1. Cài đặt môi trường Linux (WSL2 Ubuntu 24.04) và Docker Compose
+Kiểm tra hệ điều hành Ubuntu 24.04.5 LTS trên WSL2 và phiên bản Docker Engine (v29.1.3) cùng Docker Compose (v2.40.3):
 
-Kiểm tra trạng thái hệ điều hành và Docker:
-```bash
-docker --version && docker compose version && docker ps
-```
+![Hình 2.1: Hệ điều hành Linux Ubuntu 24.04 LTS trên WSL2](images/hinh_2_1_ubuntu_wsl.png)
+*Hình 2.1: Giao diện môi trường hệ điều hành Linux Ubuntu 24.04 LTS chạy trên WSL2*
 
-### 2.2. Điều phối dịch vụ bằng Docker & Docker Compose
-Toàn bộ 05 dịch vụ được điều phối đồng thời thông qua tệp `docker-compose.yml` đặt tại thư mục gốc dự án:
+![Hình 2.2: Phiên bản Docker và Docker Compose](images/hinh_2_2_docker_version.png)
+*Hình 2.2: Kết quả kiểm tra phiên bản Docker Engine và Docker Compose trên Terminal*
 
-```yaml
-services:
-  nginx:
-    image: nginx:alpine
-    container_name: btl_nginx
-    restart: unless-stopped
-    ports:
-      - "80:80"
-    volumes:
-      - ./nginx/conf.d:/etc/nginx/conf.d:ro
-      - ./html:/usr/share/nginx/html:ro
-    networks:
-      - btl_network
-    depends_on:
-      - nodered
+### 2.2. Triển khai cụm 05 dịch vụ bằng Docker Compose (`docker-compose.yml`)
+Khởi chạy đồng bộ 05 dịch vụ: `btl_nginx`, `btl_nodered`, `btl_mariadb`, `btl_phpmyadmin`, `btl_cloudflared` trên mạng nội bộ `btl_web_network`.
 
-  nodered:
-    image: nodered/node-red:latest
-    container_name: btl_nodered
-    restart: unless-stopped
-    user: "root"
-    ports:
-      - "1880:1880"
-    volumes:
-      - ./nodered:/data
-    environment:
-      - TZ=Asia/Ho_Chi_Minh
-    networks:
-      - btl_network
-    depends_on:
-      - mariadb
+![Hình 2.3: Nội dung tệp docker-compose.yml](images/hinh_2_3_docker_compose.png)
+*Hình 2.3: Nội dung tệp cấu hình `docker-compose.yml` trên Terminal Ubuntu*
 
-  mariadb:
-    image: mariadb:10.11
-    container_name: btl_mariadb
-    restart: unless-stopped
-    environment:
-      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root_password_59kmt}
-      MYSQL_DATABASE: ${DB_NAME:-btl_web_db}
-      MYSQL_USER: ${DB_USER:-student_thanh}
-      MYSQL_PASSWORD: ${DB_PASSWORD:-thanh_password_123}
-    ports:
-      - "3306:3306"
-    volumes:
-      - mariadb_data:/var/lib/mysql
-    networks:
-      - btl_network
+### 2.3. Cấu hình Cloudflare Tunnel và Nginx Virtual Host chạy 02 website với 02 tên miền thực
+- **Cloudflare Zero Trust Tunnel (`Thanh_KMT01` – ID `7ecef4a4-8a54-47c9-8aab-37e017835b8a`):** Trỏ `thanh59kmt.click` và `thanhkmt.click` về `http://nginx:80`.
 
-  phpmyadmin:
-    image: phpmyadmin/phpmyadmin:latest
-    container_name: btl_phpmyadmin
-    restart: unless-stopped
-    environment:
-      PMA_HOST: mariadb
-      PMA_PORT: 3306
-    ports:
-      - "8080:80"
-    networks:
-      - btl_network
-    depends_on:
-      - mariadb
+![Hình 2.4: Cấu hình Public Hostnames trên Cloudflare Zero Trust](images/hinh_2_4_cloudflare_routes.png)
+*Hình 2.4: Cấu hình Public Hostnames (`thanh59kmt.click` và `thanhkmt.click`) trên giao diện Cloudflare Zero Trust*
 
-  cloudflared:
-    image: cloudflare/cloudflared:latest
-    container_name: btl_cloudflared
-    restart: unless-stopped
-    command: tunnel --no-autoupdate run
-    environment:
-      - TUNNEL_TOKEN=${TUNNEL_TOKEN}
-    networks:
-      - btl_network
+![Hình 2.5: Cấu hình Nginx Virtual Host](images/hinh_2_5_nginx_vhost.png)
+*Hình 2.5: Nội dung các tệp cấu hình Nginx Virtual Host (`site1.conf` và `site2.conf`)*
 
-networks:
-  btl_network:
-    name: btl_web_network
-    driver: bridge
+### 2.4. Kết quả vận hành thực tế Bài tập 1
 
-volumes:
-  mariadb_data:
-    name: btl_mariadb_data
-```
+![Hình 2.6: Kết quả docker ps hiển thị 5 container đang Up](images/anh_1_wsl_docker.png)
+*Hình 2.6: Kết quả lệnh `docker ps` hiển thị đồng bộ 05 container ở trạng thái Up*
 
-### 2.3. Cấu hình Nginx Virtual Host cho 02 Website
+![Hình 2.7: Truy cập Website 1 qua tên miền thật](images/anh_3_website1_browser.png)
+*Hình 2.7: Kết quả truy cập thực tế Website 1 trên trình duyệt tại `https://thanh59kmt.click`*
 
-Hệ thống cấu hình 02 tệp cấu hình độc lập trong thư mục `nginx/conf.d/`:
+![Hình 2.8: Truy cập Website 2 độc lập qua tên miền thật](images/anh_4_website2_browser.png)
+*Hình 2.8: Kết quả truy cập thực tế Website 2 độc lập trên trình duyệt tại `https://thanhkmt.click`*
 
-#### Cấu hình Website 1 (`nginx/conf.d/site1.conf`):
-```nginx
-server {
-    listen 80 default_server;
-    server_name site1.thanh59kmt.click thanh59kmt.click localhost;
+![Hình 2.9: phpMyAdmin kết nối MariaDB](images/anh_7_phpmyadmin.png)
+*Hình 2.9: Giao diện quản trị phpMyAdmin (`http://localhost:8080`) kết nối MariaDB 10.11*
 
-    root /usr/share/nginx/html/site1;
-    index index.html;
-
-    location / {
-        try_files $uri $uri/ /index.html;
-    }
-
-    # Reverse proxy cho API
-    location /api/ {
-        proxy_pass http://nodered:1880/api/;
-        proxy_http_version 1.1;
-        proxy_set_header Upgrade $http_upgrade;
-        proxy_set_header Connection 'upgrade';
-        proxy_set_header Host $host;
-        proxy_cache_bypass $http_upgrade;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-    }
-}
-```
-
-#### Cấu hình Website 2 (`nginx/conf.d/site2.conf`):
-```nginx
-server {
-    listen 80;
-    server_name site2.thanh59kmt.click thanhkmt.click site2.local;
-
-    root /usr/share/nginx/html/site2;
-    index index.html;
-
-    location / {
-        try_files $uri $uri/ /index.html;
-    }
-}
-```
-
-### 2.4. Xuất bản Internet bảo mật qua Cloudflare Tunnel
-- Trên trang quản trị **Cloudflare Zero Trust** (*Networks* > *Tunnels*), khởi tạo Tunnel ID `7ecef4a4-8a54-47c9-8aab-37e017835b8a`.
-- Khai báo 02 Public Hostnames trỏ về dịch vụ Nginx trong mạng nội bộ Docker:
-  - **Hostname 1:** `thanh59kmt.click` -> Service Type: `HTTP`, URL: `http://nginx:80`.
-  - **Hostname 2:** `thanhkmt.click` -> Service Type: `HTTP`, URL: `http://nginx:80`.
-- Biến `TUNNEL_TOKEN` được bảo mật trong tệp `.env` (không đẩy lên GitHub) để container `btl_cloudflared` tự động kết nối ổn định.
-
-### 2.5. Minh chứng kết quả vận hành Bài tập 1
-
-#### Hình 1.1: Môi trường Linux (WSL2 Ubuntu 24.04), Docker & 05 Container Microservices đang chạy
-![Minh chứng hệ điều hành WSL2 và Docker](images/anh_1_wsl_docker.png)
-
-#### Hình 1.2: Website 2 hoạt động độc lập trên tên miền thật (`https://thanhkmt.click`)
-![Minh chứng Website 2](images/anh_4_website2_browser.png)
-
-#### Hình 1.3: Giao diện quản trị cơ sở dữ liệu MariaDB qua phpMyAdmin (`http://localhost:8080`)
-![Minh chứng phpMyAdmin và MariaDB](images/anh_7_phpmyadmin.png)
-
-### 2.6. Tổng kết và bài học kinh nghiệm (Bài tập 1)
-- **Lỗi kỹ thuật đã gặp phải:**
-  1. *Lỗi xung đột cổng và quản lý nhiều container cũ:* Ban đầu các container cũ và dịch vụ khác chiếm cổng trên máy host khiến dịch vụ không thể bind port. **Cách khắc phục:** Kiểm tra bằng `docker ps -a`, đặt tên container tường minh (`btl_nginx`, `btl_nodered`, `btl_mariadb`, `btl_phpmyadmin`, `btl_cloudflared`) và cô lập toàn bộ trong mạng bridge riêng `btl_web_network`.
-  2. *Lỗi định tuyến Virtual Host khi đi qua Cloudflare Tunnel:* Ban đầu khi truy cập tên miền thứ 2 thì Nginx vẫn trả về nội dung Website 1 do chưa định nghĩa chuẩn `server_name` và thiếu `Host` header. **Cách khắc phục:** Khai báo chính xác `server_name thanh59kmt.click` (trong `site1.conf`) và `server_name thanhkmt.click` (trong `site2.conf`), kiểm tra trực tiếp qua `curl -H 'Host: ...'` và cấu hình Public Hostname trỏ thẳng về `http://nginx:80`.
-  3. *Cơ chế ngủ đông (auto-shutdown) của WSL2:* Khi đóng hết cửa sổ Terminal WSL2 trên Windows, sau khoảng 8 giây Windows tự dừng máy ảo WSL2 làm các container tắt theo. **Cách khắc phục:** Luôn duy trì ít nhất một phiên Terminal Ubuntu WSL2 mở trong suốt quá trình vận hành.
-- **Kiến thức rút ra:**
-  - Nắm vững cơ chế Name-based Virtual Host của Nginx dựa trên trường `Host` trong HTTP Request Header để chạy độc lập nhiều website trên cùng 01 địa chỉ IP và 01 cổng 80.
-  - Hiểu rõ mô hình Zero Trust Tunnel của Cloudflare: tạo đường hầm mã hóa outbound an toàn từ mạng nội bộ ra Internet mà không cần mở cổng Router (No Port Forwarding), tự động cấp phát SSL/TLS (HTTPS).
+### 2.5. Tổng kết và bài học kinh nghiệm (Bài tập 1)
+- **Lỗi định tuyến nhầm Virtual Host giữa 02 tên miền:** Ban đầu `site2.conf` dùng `server_name domain2.com` chưa khớp Host Header từ Cloudflare. Khắc phục bằng cách cập nhật tường minh `server_name thanhkmt.click` và kiểm thử bằng `curl -H 'Host: thanhkmt.click' http://localhost/`.
+- **Lỗi xác thực Cloudflare Tunnel & bảo mật Token:** Tách `TUNNEL_TOKEN` ra tệp `.env` (chặn bằng `.gitignore`, cung cấp `.env.example` mẫu trên GitHub) và xác minh kết nối qua `docker logs btl_cloudflared`.
+- **Cơ chế ngủ đông WSL2:** Windows tự tạm dừng WSL2 sau ~8 giây nếu đóng hết cửa sổ Terminal Ubuntu; cần duy trì một phiên Terminal mở trong quá trình kiểm thử.
 
 ---
 
-## 3. BÀI TẬP 2: XÂY DỰNG VÀ TÍCH HỢP DỊCH VỤ RESTFUL API
+## Chương 3: Xây dựng và tích hợp API trên nền tảng Node-RED với giao diện Web
 
-### 3.1. Thiết kế và phát triển Backend API trên Node-RED
-- **Công cụ:** Node-RED phiên bản mới nhất chạy trong container Docker `btl_nodered` (bảo mật `adminAuth` bằng bcrypt hash trong `settings.js`).
-- **Endpoint triển khai:** `GET /api/tacke` và `GET /api/dssv`
-- **Cấu trúc luồng (Flow):**
-  - Node `http in`: Lắng nghe yêu cầu HTTP GET tại đường dẫn `/api/tacke` và `/api/dssv`.
-  - Node `function`: Thực hiện thuật toán xử lý dữ liệu danh sách sinh viên:
-    - Khởi tạo danh sách sinh viên gồm các thuộc tính: `id`, `name`, `mssv`, `class`, `money`, `status`.
-    - Hỗ trợ bộ lọc động theo tham số truy vấn (`?status=...`) và sắp xếp theo số tiền (`?sort=asc|desc`).
-    - Dùng `Array.prototype.reduce()` tính tổng quỹ tiền và tổng số lượng sinh viên tự động.
-    - Đóng gói dữ liệu phản hồi chuẩn JSON kèm thông tin định danh sinh viên thực hiện.
-  - Node `http response`: Thiết lập mã trạng thái `200 OK` cùng Header `Content-Type: application/json; charset=utf-8`.
+### 3.1. Thiết kế luồng xử lý RESTful API trả về JSON trên Node-RED
+Xây dựng Flow gồm các node `http in` (`GET /api/tacke` và `/api/dssv`) → `function` (lọc trạng thái, sắp xếp số tiền, tính tổng quỹ bằng `reduce()`) → `http response` (`200 OK`, `application/json; charset=utf-8`). Trình biên tập Node-RED được bảo vệ đăng nhập `adminAuth` mã hóa `bcrypt` trong `nodered/settings.js`.
 
-Đoạn mã xử lý trong Node `function`:
-```javascript
-// Dữ liệu gốc danh sách sinh viên
-let students = [
-    { id: 1, name: "Mông Chí Thành", mssv: "K235480106066", class: "59KMT", money: 666600, status: "Đã đóng" },
-    { id: 2, name: "Cốp", mssv: "K235480106044", class: "59KMT", money: 123000, status: "Chưa đóng" },
-    { id: 3, name: "David", mssv: "K235480106088", class: "59KMT", money: 456000, status: "Đã đóng" },
-    { id: 4, name: "Nguyễn Văn An", mssv: "K235480106001", class: "59KMT", money: 250000, status: "Đã đóng" },
-    { id: 5, name: "Trần Thị Bích", mssv: "K235480106015", class: "59KMT", money: 300000, status: "Đã đóng" },
-    { id: 6, name: "Phạm Hoàng Long", mssv: "K235480106052", class: "59KMT", money: 350000, status: "Đã đóng" }
-];
+![Hình 3.1: Sơ đồ luồng Flow trên Node-RED](images/anh_5_nodered_flow.png)
+*Hình 3.1: Sơ đồ luồng (Flow) xử lý RESTful API trên giao diện Node-RED (`http://localhost:1880`)*
 
-// Xử lý bộ lọc nếu Client truyền Query Params
-let query = msg.req.query || {};
-if (query.status) {
-    students = students.filter(s => s.status.toLowerCase() === query.status.toLowerCase());
-}
+![Hình 3.2: Chi tiết thuật toán trong Node Function](images/hinh_3_2_nodered_function.png)
+*Hình 3.2: Cửa sổ cấu hình chi tiết thuật toán JavaScript trong Node Function*
 
-if (query.sort === 'asc') {
-    students.sort((a, b) => a.money - b.money);
-} else if (query.sort === 'desc') {
-    students.sort((a, b) => b.money - a.money);
-}
+### 3.2. Cấu hình Nginx Reverse Proxy định tuyến `/api/` tới Node-RED
+Cấu hình `location /api/ { proxy_pass http://nodered:1880/api/; ... }` trong `nginx/conf.d/site1.conf` giúp trình duyệt gọi đường dẫn tương đối `/api/tacke` trên cùng tên miền HTTPS `thanh59kmt.click`, loại bỏ hoàn toàn lỗi **CORS** và **Mixed Content**.
 
-// Tính toán thống kê dữ liệu
-let totalMoney = students.reduce((sum, item) => sum + item.money, 0);
+![Hình 3.3: Cấu hình Nginx /api/ và kiểm tra nginx -t](images/hinh_3_3_nginx_api_test.png)
+*Hình 3.3: Cấu hình Nginx bổ sung khối `location /api/` và kết quả kiểm tra cú pháp `docker exec btl_nginx nginx -t`*
 
-// Chuẩn bị payload phản hồi theo đúng cấu trúc đề bài
-msg.statusCode = 200;
-msg.headers = {
-    'Content-Type': 'application/json; charset=utf-8',
-    'Cache-Control': 'no-cache'
-};
+![Hình 3.4: Kết quả JSON trả về từ Endpoint /api/tacke](images/anh_6_curl_api_response.png)
+*Hình 3.4: Kết quả dữ liệu JSON trả về khi truy cập trực tiếp `https://thanh59kmt.click/api/tacke` trên trình duyệt*
 
-msg.payload = {
-    ok: 1,
-    msg: "thành công",
-    dssv: students,
-    thong_ke: {
-        tong_sinh_vien: students.length,
-        tong_so_tien: totalMoney
-    },
-    sinh_vien_thuc_hien: {
-        ho_ten: "Mông Chí Thành",
-        mssv: "K235480106066",
-        lop: "59KMT",
-        hoc_phan: "Lập trình Web"
-    },
-    timestamp: new Date().toISOString()
-};
+### 3.3. Tích hợp JavaScript Fetch API trên trang HTML và kiểm thử DevTools
 
-return msg;
-```
+![Hình 3.5: Giao diện Website 1 hiển thị dữ liệu từ API](images/anh_3_website1_browser.png)
+*Hình 3.5: Giao diện Website 1 tại `https://thanh59kmt.click` hiển thị trực quan dữ liệu nhận từ API Node-RED*
 
-### 3.2. Cấu hình định tuyến Nginx Reverse Proxy triệt tiêu lỗi CORS & Mixed Content
-Khi Frontend chạy trên giao thức bảo mật `https://thanh59kmt.click`, nếu gọi trực tiếp đến API trên cổng `1880` qua `http://...:1880/api/` sẽ lập tức gặp 2 lỗi bảo mật nghiêm trọng:
-1. **Lỗi Mixed Content:** Trình duyệt chặn tất cả yêu cầu HTTP không mã hóa xuất phát từ một trang HTTPS.
-2. **Lỗi CORS (Cross-Origin Resource Sharing):** Do khác cổng (port) hoặc khác tên miền.
+![Hình 3.6: Kiểm tra gói tin GET /api/tacke 200 OK trong DevTools Network](images/hinh_3_6_devtools_network.png)
+*Hình 3.6: Kiểm tra gói tin gọi API `GET /api/tacke` đạt trạng thái `200 OK` trong tab Network (DevTools F12)*
 
-**Giải pháp kỹ thuật:** Cấu hình khối `location /api/` ngay bên trong Virtual Host của Website 1:
-```nginx
-location /api/ {
-    proxy_pass http://nodered:1880/api/;
-    proxy_http_version 1.1;
-    proxy_set_header Upgrade $http_upgrade;
-    proxy_set_header Connection 'upgrade';
-    proxy_set_header Host $host;
-    proxy_cache_bypass $http_upgrade;
-    proxy_set_header X-Real-IP $remote_addr;
-    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-    proxy_set_header X-Forwarded-Proto $scheme;
-}
-```
-Nhờ đó, Client chỉ cần gọi đường dẫn tương đối `/api/tacke`. Nginx thay mặt Client chuyển tiếp yêu cầu tới container `nodered:1880` qua mạng nội bộ Docker. Phía trình duyệt nhận diện đây là cùng nguồn (Same-Origin) chạy trên HTTPS, loại bỏ 100% lỗi CORS và Mixed Content.
-
-### 3.3. Lập trình giao diện Frontend tích hợp Fetch API
-Giao diện Website 1 thể hiện đầy đủ thông tin sinh viên thực hiện và ứng dụng `fetch()` gửi yêu cầu bất đồng bộ:
-
-```javascript
-async function fetchApiData() {
-    try {
-        const response = await fetch('/api/tacke', {
-            method: 'GET',
-            headers: { 'Accept': 'application/json' }
-        });
-
-        if (!response.ok) {
-            throw new Error(`HTTP error! Status: ${response.status}`);
-        }
-
-        const data = await response.json();
-        renderTable(data.dssv);
-        updateStats();
-    } catch (error) {
-        console.error('Lỗi gọi API:', error);
-    }
-}
-```
-
-### 3.4. Minh chứng kết quả vận hành Bài tập 2
-
-#### Hình 2.1: Giao diện Flow lập trình RESTful API trên Node-RED (`http://localhost:1880`)
-![Minh chứng Node-RED Flow](images/anh_5_nodered_flow.png)
-
-#### Hình 2.2: Phản hồi JSON chuẩn từ Endpoint `https://thanh59kmt.click/api/tacke`
-![Minh chứng phản hồi JSON API](images/anh_6_curl_api_response.png)
-
-#### Hình 2.3: Giao diện Website 1 gọi API và hiển thị trực quan dữ liệu sinh viên (`https://thanh59kmt.click`)
-![Minh chứng Website 1 chạy trên domain thật](images/anh_3_website1_browser.png)
-
-### 3.5. Tổng kết và bài học kinh nghiệm (Bài tập 2)
-- **Lỗi kỹ thuật đã gặp phải:**
-  1. *Lỗi cú pháp trong Node Function & thiếu kết nối HTTP Response:* Ở bản thử nghiệm đầu tiên, cú pháp JavaScript lỗi trong node Function làm luồng Node-RED không biên dịch được, khiến request bị treo. **Cách khắc phục:** Viết chuẩn cú pháp ECMAScript, thiết lập tường minh `msg.statusCode = 200`, `msg.headers` và nối đầu ra tới node `http response`.
-  2. *Lỗi 502 Bad Gateway tạm thời khi khởi động lại Node-RED:* Trong 3–5 giây đầu khi `btl_nodered` nạp palette nodes, truy vấn `/api/tacke` sẽ gặp lỗi 502 từ Nginx. **Cách khắc phục:** Theo dõi `docker logs btl_nodered` đợi thông báo `Started flows` hoàn tất rồi mới gửi yêu cầu kiểm thử.
-  3. *Lỗi lệch đường dẫn (Trailing Slash) trong `proxy_pass`:* Khi thiếu dấu `/` cuối trong `proxy_pass http://nodered:1880/api/;`, Nginx ghép sai URI khiến Node-RED trả về `404 Cannot GET`. **Cách khắc phục:** Đồng bộ chính xác dấu `/` giữa `location /api/`, `proxy_pass http://nodered:1880/api/;` và đường dẫn trong node `http in`.
-- **Kiến thức rút ra:**
-  - Làm chủ kỹ thuật Reverse Proxy: Nginx đóng vai trò API Gateway giúp ẩn kín các cổng nội bộ (Node-RED 1880, MariaDB 3306) và nâng cao an toàn hệ thống.
-  - Hiểu sâu cơ chế Same-Origin Policy (SOP), CORS, Mixed Content và cách xử lý bài bản ở tầng kiến trúc Web Server thay vì cấu hình lỏng lẻo ở ứng dụng.
+### 3.4. Tổng kết và bài học kinh nghiệm (Bài tập 2)
+- **Lỗi cú pháp Node Function & thiếu nối tới `http response`:** Chuẩn hóa cú pháp JavaScript, gán rõ `msg.statusCode = 200`, `msg.headers` và nối đầu ra tới `http response` để tránh treo request.
+- **Lỗi `502 Bad Gateway` tạm thời sau khi restart Node-RED:** Chờ `Started flows` trong `docker logs btl_nodered` hoàn tất (3–5 giây) rồi mới gửi request kiểm thử.
+- **Lỗi dấu gạch chéo cuối URI (Trailing Slash) trong `proxy_pass`:** Đồng bộ chính xác `location /api/` với `proxy_pass http://nodered:1880/api/;` để tránh lỗi `404 Cannot GET`.
 
 ---
 
-## 4. HƯỚNG DẪN KHỞI CHẠY HỆ THỐNG TỪ ĐẦU (DEPLOYMENT GUIDE)
+## Chương 4: Kết luận và đề xuất
 
-### Bước 1: Sao chép mã nguồn và thiết lập biến môi trường
+### Hướng dẫn khởi chạy hệ thống
 ```bash
 git clone https://github.com/k235480106066-bot/BaiTapWeb_MongChiThanh_59KMT.git
 cd BaiTapWeb_MongChiThanh_59KMT
-
 cp .env.example .env
-# Mở .env và điền TUNNEL_TOKEN của bạn từ Cloudflare Zero Trust
-```
-
-### Bước 2: Khởi chạy toàn bộ hệ thống bằng Docker Compose
-```bash
+# Điền TUNNEL_TOKEN của bạn vào tệp .env
 docker compose up -d
-docker compose ps
+docker ps
 ```
-
-### Bước 3: Kiểm tra hoạt động
-1. **Website 1 (Frontend + API):** `https://thanh59kmt.click`
-2. **Website 2 (Multi-domain độc lập):** `https://thanhkmt.click`
-3. **Endpoint RESTful API:** `https://thanh59kmt.click/api/tacke` và `https://thanh59kmt.click/api/dssv`
-4. **Node-RED Editor:** `http://localhost:1880`
-5. **phpMyAdmin:** `http://localhost:8080`
