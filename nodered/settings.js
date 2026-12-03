@@ -79,7 +79,7 @@ module.exports = {
         type: "credentials",
         users: [{
             username: "admin",
-            password: "$2y$10$9/203pkD/Y8pj0DRWg5RfuH4PDPSjtJlsWONTc8S/.7aVOk1qZErC",
+            password: "$2b$08$aar46XT6miQMt1FH/kGPx.EZfHCatAdeDTBBKVW0T7prwsoAtSFZ2",
             permissions: "*"
         }]
     },
